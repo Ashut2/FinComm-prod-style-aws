@@ -8,6 +8,8 @@
 !.env.example
 venv/
 __pycache__/
+node_modules/
+.next/
 # *.tfplan means any file ending with extension .tfplan should be ignored. same goes with others 
 
 # .terraform/ is a dir. holds the aws provider plugin binary + internal terraform bookkeeping. Gen by `terraform init` | belongs to HashiCorp not us. 
@@ -16,3 +18,4 @@ __pycache__/
 
 # graphify output (generated; maps private drafts)
 graphify-out/
+docker/next-out/

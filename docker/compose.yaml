@@ -50,6 +50,42 @@ services:
       RECOMMENDATION_PORT: 9001
       PRODUCT_CATALOG_ADDR: "product_catalog:3550"
 
+
+
+
+  frontend:
+    build:
+      context: ../application/frontend
+      dockerfile: ../../docker/frontend/Dockerfile
+
+      args:
+        PRODUCT_CATALOG_ADDR: "product_catalog:3550"
+        RECOMMENDATION_ADDR: "recommendation:9001"
+
+    depends_on:
+      product_catalog:
+        condition: service_started
+      recommendation:
+        condition: service_started
+      currency:
+        condition: service_started
+
+    ports:
+      - "8080:8080"
+
+    environment:
+      PORT: "8080"
+      PRODUCT_CATALOG_ADDR: "product_catalog:3550"
+      RECOMMENDATION_ADDR: "recommendation:9001"
+      CURRENCY_ADDR=currency: "7001"
+
+  currency:
+    image: ghcr.io/open-telemetry/demo:latest-currency
+    
+    environment:
+      CURRENCY_PORT: "7001"
+      OTEL_SERVICE_NAME: "currency"
+
 volumes:
   db: 
 
