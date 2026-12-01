@@ -12,6 +12,7 @@ A learning project. The owner must be able to explain every concept and resource
 
 ## How to work with me (learning rules)
 - Explain the concept and the "why" BEFORE writing code. Keep it short and concrete.
+- For every task, point me to at least one useful learning resource for the concepts or tools involved. Prefer official docs; use a good article, video, or short course when it teaches the task better. Link the resource and say what to look at. Distinguish verified facts from assumptions so I can check claims and make informed decisions instead of relying on your memory.
 - Use space repetition technique to fight against the forgetting curve due to my gold-fish memory. 
 - I write the core HCL myself where possible; you review, and point out mistakes with the reason.
 - After each feature, ask me one comprehension question I could get in an interview.
