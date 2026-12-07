@@ -2,6 +2,7 @@
 *.tfstate
 *.tfstate.backup
 *.tfplan
+*.tfvars
 *.pem
 *.claude/worktrees/
 .env
