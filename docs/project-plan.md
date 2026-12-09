@@ -1,40 +1,34 @@
 # FinComm — current status and next steps
 
-**Updated: 2026-11-18**
+**Updated: 2026-12-10**
 
-This is the working roadmap for the Docker Compose milestone. It separates what has been checked from what remains. The target is a locally runnable, connected application stack first; AWS image publishing and Kubernetes follow the project block plan.
+## Where we are
 
-## Where we are now
+- Docker Compose runs 7 services: `db`, `product_catalog`, `recommendation`, `currency`, `cart`, `valkey-cart`, `frontend`.
+- Checked: product prices in EUR, and adding and reading a cart item through the frontend API ([`sl-006.md`](scratch-logs/sl-006.md)).
+- Not checked: the browser flow, emptying the cart, and a clean start of the full stack.
+- ECR: the `fincomm/frontend` repository is applied and the frontend image is pushed (push returned a digest).
+- `currency` still uses the upstream `latest` image instead of a build from `application/currency`.
+- Terraform: VPC and EC2 code exists; IAM is planned, not applied.
+- `.github/workflows/build.yaml` is a stub.
+- No containers run on AWS yet.
 
-- Terraform defines the VPC foundation and EC2 app infrastructure. IAM has been planned and checked, but not applied.
-- Docker Compose defines PostgreSQL, `product_catalog`, `recommendation`, and `frontend`.
-- The database healthcheck uses `pg_isready`; Compose waits for the database to be healthy before starting `product_catalog`.
-- Recommendation uses `product_catalog:3550` to reach the catalog on the Compose network and publishes container port `9001` to host port `9550`.
-- On 2026-11-10, the owner ran `scripts/recommendation/verify_recommendation.py` against the running local stack. The gRPC request returned five product IDs. Details are in [`sl-005.md`](scratch-logs/sl-005.md).
-- The frontend image was built and started, but the product API returned HTTP 500. The latest reported frontend log was `Could not parse target name ""`, consistent with the missing Currency service address for non-USD price conversion.
-- Currency source and build files have been copied into `application/currency`; the image has not yet been built and the service is not yet wired into Compose.
-- Demo scope: product listings, recommendations, and adding products to a visible cart. Checkout is out of scope; the cart backend still needs to be added and connected.
-- The containers are not deployed to AWS.
+## Tomorrow (in order)
 
-## What we are building toward
+| # | Task | Who | Done when |
+|---|---|---|---|
+| 0 | Recall: questions in `docs/notes/difficult-points-dockerfile-and-ecr.md`, without looking | Me | Answered, gaps noted |
+| 1 | ECR: change to `for_each` with a `moved` block for `product-catalog`, `recommendation`, `cart` | Me, with review | Plan shows 3 to add, 0 to destroy; applied |
+| 2 | Build and push those three images, tagged with the Git SHA | Me | Three digests |
+| 3 | Clean start: `docker compose down -v`, then `time docker compose up -d --wait` | Me | All 7 services up, time in `docs/impact/impact-log.md` |
+| 4 | Browser check: list products, switch currency, add to cart, view cart | Me | Works, or failure logged |
 
-One command from `docker/` should build and start the full local application stack:
+Stretch: log the cart image size (1.62 GB build stage to 120 MB final) in the impact log, and write a push script.
 
-```bash
-docker compose up -d --build --wait
-```
+## Later
 
-The self-contained end-to-end path should be usable from a GitHub clone: the frontend calls product catalog, recommendation, Currency, and Cart services; product catalog reads PostgreSQL. Listings, recommendations, and adding items to the cart should work. Checkout is out of scope. Determine and include any Cart backend dependency from its source/config before wiring it in.
+GitHub Actions build and push, build `currency` from source, instance role and Docker on EC2, then Kubernetes. A clean destroy-and-rebuild practice run before recording the demo video.
 
-## Remaining work, in order
+## Demo scope
 
-1. Wire the copied Currency service into Compose and pass its address to the frontend; rebuild and verify product listing requests without server errors.
-2. Add and connect the Cart backend so a user can add products and see them in the cart. Checkout remains out of scope.
-3. Verify the self-contained stack from a clean start with one Compose command, including product listings, recommendations, and the visible cart.
-4. Create the ECR repository with Terraform and push the required image tagged with the Git SHA.
-5. Break a network setting or environment variable, debug it without Claude, and record the investigation in a scratch log.
-6. Complete the recall, gap review, gate score, and article tasks shown in the tracker before moving to Kubernetes.
-
-## Completion check for the one-command stack goal
-
-Mark the Compose full-stack goal complete after the frontend is included and the clean-start command brings up all required services with a working end-to-end request. The current recommendation smoke check is useful evidence for the backend link, but by itself it does not complete the full-stack goal.
+Product listings, recommendations and a visible cart. Checkout is out of scope.
