@@ -17,7 +17,8 @@
 
 | # | Task | Who | Done when |
 |---|---|---|---|
-| 0 | Recall: questions in `docs/notes/difficult-points-dockerfile-and-ecr.md`, without looking | Me | Answered, gaps noted |
+| 0 | Recall: questions in `docs/notes/difficult-points-dockerfile-and-ecr.md` and `docs/concepts/compose-names-and-depends-on.md`, without looking | Me | Answered, gaps noted |
+| 0b | **Debug first:** products missing at localhost:8080, steps in [`sl-007.md`](scratch-logs/sl-007.md) | Me, hints from Claude after a timebox | Cause found, fix logged |
 | 1 | ECR: change to `for_each` with a `moved` block for `product-catalog`, `recommendation`, `cart` | Me, with review | Plan shows 3 to add, 0 to destroy; applied |
 | 2 | Build and push those three images, tagged with the Git SHA | Me | Three digests |
 | 3 | Clean start: `docker compose down -v`, then `time docker compose up -d --wait` | Me | All 7 services up, time in `docs/impact/impact-log.md` |
