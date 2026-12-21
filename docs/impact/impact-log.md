@@ -7,6 +7,7 @@ Projections go in the second table and always show their assumptions.
 
 | Date | What | Result | Evidence |
 |---|---|---|---|
+| 2026-12-21 | All 7 services (db, product_catalog, recommendation, currency, cart, valkey-cart, frontend) from nothing with one command: `docker compose up -d --wait` after `down -v` | 10.553 s (`real`), one run, images already built; all 7 containers `Up`; 10 products returned | `time` output; `docker compose ps -a`; `sl-007.md`. Scope: build and pull time not included. `--wait` returned before the frontend answered its first request (about 1.7 s later) |
 | 2026-10-25 | Whole stack (Postgres + product-catalog) from nothing with one command: `docker compose up -d --wait` after `down -v` (network, volume and containers recreated, `init.sql` re-run) | 7.05 s (`real`), one run, warm cache; both services healthy; 10 products returned | `time` output; `docker ps`; `scripts/product-catalog/verify_data.py`; scope: images already built and cached, so build and pull time are not included |
 | 2026-10-13 | product-catalog image, single-stage -> multi-stage on `scratch` | 1.35 GB -> 33.1 MB (about 40x smaller); still serves 10 products | `docker images fincomm/product-catalog` (`:dev` vs `:multistage`); `scripts/product-catalog/verify_data.py` |
 | 2026-10-02 | product-catalog Docker build, cold (`--no-cache`) | 102.6 s | `docs/notes/docker-layer-cache-test.md` |
