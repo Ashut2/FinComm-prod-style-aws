@@ -1,7 +1,7 @@
 services:
   db:
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U astronomy_user -d astronomy_db"]
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U astronomy_user -d astronomy_db"]
       interval: 10s
       retries: 5
       start_period: 30s
