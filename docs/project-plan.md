@@ -1,34 +1,34 @@
 # FinComm — current status and next steps
 
-**Updated: 2026-12-10**
+**Updated: 2026-12-21**
 
 ## Where we are
 
 - Docker Compose runs 7 services: `db`, `product_catalog`, `recommendation`, `currency`, `cart`, `valkey-cart`, `frontend`.
-- Checked: product prices in EUR, and adding and reading a cart item through the frontend API ([`sl-006.md`](scratch-logs/sl-006.md)).
-- Not checked: the browser flow, emptying the cart, and a clean start of the full stack.
-- ECR: the `fincomm/frontend` repository is applied and the frontend image is pushed (push returned a digest).
+- Clean start verified: 4 fresh starts, all 7 up, 10 products; 10.553 s in the impact log. The `db` healthcheck now uses TCP ([`sl-007.md`](scratch-logs/sl-007.md)).
+- Known gap: `--wait` returns before the frontend answers (no healthchecks on 4 services). `product_catalog` has no restart policy.
+- ECR: four repositories (`frontend`, `product-catalog`, `recommendation`, `cart`) are applied, and one image per repository is pushed, tagged with the commit SHA `07f102c`.
+- Verified in the browser: product list, recommendations on the product page. The `/undefined` 404s are unset telemetry, not a bug.
+- Images (logo, product pictures) are missing because the image service is not in the stack.
 - `currency` still uses the upstream `latest` image instead of a build from `application/currency`.
 - Terraform: VPC and EC2 code exists; IAM is planned, not applied.
 - `.github/workflows/build.yaml` is a stub.
 - No containers run on AWS yet.
 
-## Tomorrow (in order)
+## Next session (in order)
 
 | # | Task | Who | Done when |
 |---|---|---|---|
-| 0 | Recall: questions in `docs/notes/difficult-points-dockerfile-and-ecr.md` and `docs/concepts/compose-names-and-depends-on.md`, without looking | Me | Answered, gaps noted |
-| 0b | **Debug first:** products missing at localhost:8080, steps in [`sl-007.md`](scratch-logs/sl-007.md) | Me, hints from Claude after a timebox | Cause found, fix logged |
-| 1 | ECR: change to `for_each` with a `moved` block for `product-catalog`, `recommendation`, `cart` | Me, with review | Plan shows 3 to add, 0 to destroy; applied |
-| 2 | Build and push those three images, tagged with the Git SHA | Me | Three digests |
-| 3 | Clean start: `docker compose down -v`, then `time docker compose up -d --wait` | Me | All 7 services up, time in `docs/impact/impact-log.md` |
-| 4 | Browser check: list products, switch currency, add to cart, view cart | Me | Works, or failure logged |
+| 0 | Recall, from memory: why did `product_catalog` stop? What does `ps -a` show that `ps` doesn't? Why did `--wait` return too early? | Me | Answered, gaps noted |
+| 1 | GitHub Actions step 1: build the `cart` image on every push (no AWS yet) | Me, with review | A green run |
+| 2 | Step 2: log in to AWS with OIDC (no stored keys) | Me, with review | Login step succeeds |
+| 3 | Step 3: push the image with the commit SHA as the tag | Me | Image visible in ECR |
 
-Stretch: log the cart image size (1.62 GB build stage to 120 MB final) in the impact log, and write a push script.
+Stretch: add `restart: unless-stopped` to `product_catalog`, and a browser check of adding to the cart.
 
 ## Later
 
-GitHub Actions build and push, build `currency` from source, instance role and Docker on EC2, then Kubernetes. A clean destroy-and-rebuild practice run before recording the demo video.
+Build `currency` from source, add the image service, instance role and Docker on EC2, then Kubernetes. A clean destroy-and-rebuild practice run before recording the demo video.
 
 ## Demo scope
 
