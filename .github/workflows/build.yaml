@@ -1,4 +1,18 @@
-name: Build image 
+name: Build cart image                             # the label shown in the github
 
 on:
-  push
+  push:                                             # the event: whenever someone pushes
+
+
+
+jobs:
+  build-cart:                                       # a job name you choose
+    runs-on: ubuntu-latest                          # which runner (vm)
+
+
+    steps: 
+      - uses: actions/checkout@v7                   # an action: download my repository(brings the ingredients{cart dockefile} to empty runner vm).
+
+      - name: Build the image
+
+        run: docker build -f docker/cart/Dockerfile -t fincomm/cart:ci application/cart
