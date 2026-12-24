@@ -9,6 +9,7 @@ flowchart TB
 
     subgraph aws["AWS Region: ap-south-1"]
         s3[("S3: Terraform remote state<br/>fincomm-tfstate-ashu2026")]
+        ecr[("ECR: 4 image repositories<br/>fincomm/*")]
 
         subgraph vpc["VPC 10.0.0.0/16"]
             igw{{Internet Gateway}}
@@ -27,6 +28,7 @@ flowchart TB
 
     user -- "HTTP 80" --> igw
     me -- "SSH 22" --> igw
+    me -- "docker push" --> ecr
     igw --> rt
     rt --> sg
     sg --> ec2
@@ -39,20 +41,31 @@ flowchart TB
 
 ## Container stack (local, Docker Compose)
 
-This runs on my laptop, not on AWS yet. One command (`docker compose up -d --wait`) creates the network, the volume and both containers.
+This runs on my laptop, not on AWS yet. One command (`docker compose up -d --wait`) creates the network, the volume and all 7 containers.
 
 ```mermaid
 flowchart LR
-    client["verify_data.py<br/>(gRPC client)"] -- "localhost:3550" --> app
+    browser([Browser]) -- "localhost:8080" --> fe
 
     subgraph compose["Compose project 'docker' (network docker_default)"]
-        app["product_catalog<br/>Go gRPC service<br/>multi-stage image on scratch, 33.1 MB"]
-        db[("db: postgres:18<br/>healthcheck: pg_isready")]
+        fe["frontend<br/>Next.js :8080"]
+        app["product_catalog<br/>Go :3550"]
+        rec["recommendation<br/>Python :9001"]
+        cur["currency :7001<br/>upstream image"]
+        cart["cart<br/>.NET :7070"]
+        vk[("valkey-cart :6379")]
+        db[("db: postgres:18")]
         vol[("named volume docker_db<br/>/var/lib/postgresql")]
         init["init.sql in docker-entrypoint-initdb.d<br/>(runs only when the volume is empty)"]
     end
 
-    app -- "db:5432, starts only after db is healthy" --> db
+    fe --> app
+    fe --> rec
+    fe --> cur
+    fe --> cart
+    rec --> app
+    cart -- "starts after Valkey is healthy" --> vk
+    app -- "db:5432, starts after db is healthy" --> db
     db --- vol
     init -.-> db
 ```
@@ -65,7 +78,7 @@ flowchart LR
 | `healthcheck` + `depends_on: service_healthy` | "Started" is not "ready": the app waits until Postgres accepts connections (see `docs/scratch-logs/sl-004.md`) |
 | No host port on `db` | The app reaches it over the Compose network; host port 5432 is already used by a native Postgres |
 
-Open items: push the image to a registry (ECR), build it in CI, then Kubernetes.
+Open items: push images to ECR from CI, run the containers on AWS, then Kubernetes.
 
 ## Terraform mapping
 | Diagram box | Resource | File |
@@ -76,6 +89,7 @@ Open items: push the image to a registry (ECR), build it in CI, then Kubernetes.
 | Route table + association | `aws_route_table.public`, `aws_route_table_association.public` | same |
 | Security group + rules | `aws_security_group.app_sg` + ingress/egress rules | `security_groups.tf` |
 | EC2 | module `ec2-instances` | `terraform/ec2_app/` |
+| ECR repositories | `aws_ecr_repository.service` | `terraform/ECR/main.tf` |
 | Remote state | S3 backend; EC2 project reads VPC outputs via `terraform_remote_state` | both projects |
 
 ## Two-project flow

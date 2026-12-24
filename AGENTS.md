@@ -7,7 +7,8 @@ A learning project. The owner must be able to explain every concept and resource
 - `terraform/ec2_app/` — EC2 root module calling `modules/ec2-instances`; reads VPC outputs via `terraform_remote_state`. (Renamed from `local_state`; its S3 state key is still `fincomm/local_state/terraform.tfstate` on purpose.)
 - `docs/adr/` decisions · `docs/scratch-logs/` quick debug logs · `docs/incident-temp/` polished incidents + template · `docs/notes/` study notes
 - `terraform/iam/` — IAM root (deployer policy, EC2 app role); planned and `terraform plan` checked, not applied
-- `application/product-catalog/` Go service source (copied from the OpenTelemetry demo) · `docker/product-catalog/` Dockerfile, README, `.env.example` · `docker/postgresql/docker-entrypoint-initdb.d/init.sql` · `scripts/product-catalog/` test tooling (`verify_data.py`, venv is gitignored)
+- `terraform/ECR/` — four image repositories (own state key)
+- `application/` service sources (copied from the OpenTelemetry demo) · `docker/<service>/` Dockerfiles · `docker/compose.yaml` whole local stack · `.github/workflows/build.yaml` CI · `docker/postgresql/docker-entrypoint-initdb.d/init.sql` · `scripts/product-catalog/` test tooling (`verify_data.py`, venv is gitignored)
 - `architecture/` diagrams · `docs/impact/` measured results (`impact-log.md`) + narrative drafts · `kubernetes/ observability/` planned, empty
 
 ## How to work with me (learning rules)
@@ -31,13 +32,14 @@ A learning project. The owner must be able to explain every concept and resource
 - Keep `architecture/architecture.md` and the README in sync with what is actually deployed.
 
 
-## Where we are (updated 2026-10-10)
-- Sprint: five blocks to Kubernetes (IAM + app, Docker I, Docker II, K8s I, K8s II). Progress is tracked in a private tracker (its link is NOT kept in this public repo).
-- App layer: the OpenTelemetry demo. Working on `product-catalog` (Go) with native PostgreSQL 18 on the host (port 5432). A container reaches it via `host.docker.internal`, never `localhost`.
-- Done: Block 1 (IAM plan, mental model, architecture v1). Block 2 complete (build + settle, gate passed): Dockerfile (single-stage, 1.35 GB), container verified serving 10 products, user-defined network test, layer-cache test, volume test, break-it debug (`docs/scratch-logs/sl-003.md`). Concept notes with official-docs links are in `docs/concepts/` (networking, layer caching, volumes, image/container/layer, CMD/ENTRYPOINT/PID 1).
-- Next: publish the Block 2 article (LinkedIn, then dev.to with a canonical URL), then Block 3: multi-stage Dockerfile first (record the "after" size, was 1.35 GB, in `docs/impact/impact-log.md`), then Compose and ECR.
+## Where we are (updated 2026-12-25)
+- Sprint: five blocks to Kubernetes (IAM + app, Docker I, Docker II, K8s I, K8s II). Progress is tracked in a tracker whose link is NOT kept in this public repo. Next steps: `docs/project-plan.md`.
+- App layer: the OpenTelemetry demo. Compose runs 7 services (`db`, `product_catalog`, `recommendation`, `currency`, `cart`, `valkey-cart`, `frontend`).
+- Done: Blocks 1 and 2. Block 3 build: multi-stage image (1.35 GB -> 33.1 MB), Compose clean start (10.553 s, see `docs/impact/impact-log.md`), ECR repositories and first images (as of 21 Dec).
+- CI: the workflow builds the `cart` image on push; first green run on 34e2d0e. Next: AWS login with OIDC, then push to ECR.
+- Not started: containers on AWS, Kubernetes, observability. IAM is planned, not applied.
 - Open question: `docker stop` took about 3.5 s here while the docs say a 10 s default (see `docs/concepts/docker-cmd-entrypoint-pid1.md`).
-- Build: from repo root, `docker build -f docker/product-catalog/Dockerfile -t fincomm/product-catalog:dev application/product-catalog`.
+- Run the stack: from `docker/`, `docker compose up -d --build --wait`. A native PostgreSQL 18 also uses host port 5432, so `db` publishes no port.
 
 ## Working notes and gotchas
 - Git Bash rewrites `/paths` passed to docker: prefix with `MSYS_NO_PATHCONV=1`. `verify_data.py` must run from `scripts/product-catalog`. Docker Desktop must be running.
