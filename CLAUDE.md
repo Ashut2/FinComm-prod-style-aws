@@ -37,7 +37,7 @@ A learning project. The owner must be able to explain every concept and resource
 - Sprint: five blocks to Kubernetes (IAM + app, Docker I, Docker II, K8s I, K8s II). Progress is tracked in a tracker whose link is NOT kept in this public repo. Next steps: `docs/project-plan.md`.
 - App layer: the OpenTelemetry demo. Compose runs 7 services (`db`, `product_catalog`, `recommendation`, `currency`, `cart`, `valkey-cart`, `frontend`).
 - Done: Blocks 1 and 2. Block 3 build: multi-stage image (1.35 GB -> 33.1 MB), Compose clean start (10.553 s, see `docs/impact/impact-log.md`), ECR repositories and first images (as of 21 Dec).
-- CI: the workflow builds the `cart` image on push; a green run is not yet confirmed. Next: AWS login with OIDC, then push to ECR.
+- CI: the workflow builds the `cart` image on push; first green run on 34e2d0e. Next: AWS login with OIDC, then push to ECR.
 - Not started: containers on AWS, Kubernetes, observability. IAM is planned, not applied.
 - Open question: `docker stop` took about 3.5 s here while the docs say a 10 s default (see `docs/concepts/docker-cmd-entrypoint-pid1.md`).
 - Run the stack: from `docker/`, `docker compose up -d --build --wait`. A native PostgreSQL 18 also uses host port 5432, so `db` publishes no port.

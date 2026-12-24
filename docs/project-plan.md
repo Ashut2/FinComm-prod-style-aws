@@ -12,7 +12,7 @@
 - Images (logo, product pictures) are missing because the image service is not in the stack.
 - `currency` still uses the upstream `latest` image instead of a build from `application/currency`.
 - Terraform: VPC and EC2 code exists; IAM is planned, not applied.
-- `.github/workflows/build.yaml` builds the `cart` image on every push (added 23 Dec); a green run is not yet confirmed.
+- `.github/workflows/build.yaml` builds the `cart` image on every push (added 23 Dec); first green run on 34e2d0e (38 s).
 - No containers run on AWS yet.
 
 ## Next session (in order)
