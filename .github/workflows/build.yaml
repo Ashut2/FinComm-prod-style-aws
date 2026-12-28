@@ -5,6 +5,12 @@ on:
 
 
 
+permissions:
+  id-token: write                                   # lets the job ask github for its ID card
+  
+  contents: read                                    # lets checkout download the repo
+
+
 jobs:
   build-cart:                                       # a job name you choose
     runs-on: ubuntu-latest                          # which runner (vm)
@@ -12,6 +18,17 @@ jobs:
 
     steps: 
       - uses: actions/checkout@v7                   # an action: download my repository(brings the ingredients{cart dockefile} to empty runner vm).
+      
+      - name: Log in to AWS
+        uses: aws-actions/configure-aws-credentials@v6
+        with: 
+          role-to-assume: ${{ secrets.AWS_ROLE_ARN }}
+          aws-region: ap-south-1
+          mask-aws-account-id: true
+      
+      - name: Log in to ECR
+        uses: aws-actions/amazon-ecr-login@v2
+
 
       - name: Build the image
 

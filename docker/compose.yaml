@@ -12,6 +12,7 @@ services:
     environment:
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
 
+    restart: unless-stopped
     volumes:
       - db:/var/lib/postgresql 
 
@@ -19,12 +20,13 @@ services:
 
       - ./postgresql/docker-entrypoint-initdb.d:/docker-entrypoint-initdb.d
 
-
   product_catalog:
     #image: fincomm/product-catalog:multistage
+    restart: unless-stopped
     depends_on:
       db:
         condition: service_healthy
+
     build:
       context: ../application/product-catalog
       dockerfile: ../../docker/product-catalog/Dockerfile
@@ -95,7 +97,7 @@ services:
       test: ["CMD", "valkey-cli", "ping"]
       interval: 5s
       retries: 5
-
+    restart: unless-stopped
   cart:
     build: 
       context: ../application/cart
@@ -106,6 +108,7 @@ services:
     depends_on:
       valkey-cart:
         condition: service_healthy
+    restart: unless-stopped
 
 volumes:
   db: 
