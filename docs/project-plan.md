@@ -1,34 +1,34 @@
 # FinComm — current status and next steps
 
-**Updated: 2026-12-25**
+**Updated: 2026-12-28**
 
 ## Where we are
 
 - Docker Compose runs 7 services: `db`, `product_catalog`, `recommendation`, `currency`, `cart`, `valkey-cart`, `frontend`.
-- Clean start verified: 4 fresh starts, all 7 up, 10 products; 10.553 s in the impact log. The `db` healthcheck now uses TCP ([`sl-007.md`](scratch-logs/sl-007.md)).
-- Known gap: `--wait` returns before the frontend answers (no healthchecks on 4 services). `product_catalog` has no restart policy.
-- ECR: four repositories (`frontend`, `product-catalog`, `recommendation`, `cart`) are applied, and one image per repository is pushed, tagged with the commit SHA `07f102c`.
-- Verified in the browser: product list, recommendations on the product page. The `/undefined` 404s are unset telemetry, not a bug.
-- Images (logo, product pictures) are missing because the image service is not in the stack.
-- `currency` still uses the upstream `latest` image instead of a build from `application/currency`.
-- Terraform: VPC and EC2 code exists; IAM is planned, not applied.
-- `.github/workflows/build.yaml` builds the `cart` image on every push (added 23 Dec); first green run on 34e2d0e (38 s).
+- Clean start verified: 4 fresh starts, all 7 up, 10 products; 10.553 s in the impact log ([`sl-007.md`](scratch-logs/sl-007.md)).
+- `db`, `product_catalog`, `cart` and `valkey-cart` have `restart: unless-stopped`.
+- Product images, banner and logo show locally; they are bundled in the frontend.
+- Known gap: `--wait` returns before the frontend answers (no healthchecks on 4 services).
+- ECR: four repositories, one image each, tagged `07f102c`. The frontend image there has no pictures yet.
+- OIDC: provider, `fincomm-github-ci` role and push permission (cart only) are applied. The workflow logs in to AWS and ECR with a green run. Notes: [`github-oidc-aws.md`](concepts/github-oidc-aws.md).
+- `currency` still uses the upstream `latest` image.
 - No containers run on AWS yet.
 
 ## Next session (in order)
 
 | # | Task | Who | Done when |
 |---|---|---|---|
-| 0 | Recall, from memory: why did `product_catalog` stop? What does `ps -a` show that `ps` doesn't? Why did `--wait` return too early? | Me | Answered, gaps noted |
-| 1 | GitHub Actions step 1: build the `cart` image on every push (no AWS yet) | Me, with review | A green run |
-| 2 | Step 2: log in to AWS with OIDC (no stored keys) | Me, with review | Login step succeeds |
-| 3 | Step 3: push the image with the commit SHA as the tag | Me | Image visible in ECR |
+| 0 | Recall, from memory: trust policy vs permissions policy? Which claim restricts the branch? Restart policy vs health check? | Me | Answered, gaps noted |
+| 1 | Step 3: build and push `cart` from the workflow, tagged with the commit SHA | Me, with review | A new tag visible in ECR |
+| 2 | Log the workflow run time and the ECR image size in the impact log | Me | Measured numbers recorded |
 
-Stretch: add `restart: unless-stopped` to `product_catalog`, and a browser check of adding to the cart.
+Hints for task 1: give the ECR login step an `id`, read the registry from its output, and use `github.sha` for the tag. The repositories are `IMMUTABLE`, so re-running a push for the same commit fails.
+
+Stretch: push the other three services too (the role's permission must cover their repositories), and a browser check of adding to the cart.
 
 ## Later
 
-Build `currency` from source, add the image service, instance role and Docker on EC2, then Kubernetes. A clean destroy-and-rebuild practice run before recording the demo video.
+Build `currency` from source, move images to S3 and CloudFront if wanted, instance role and Docker on EC2, then Kubernetes. A clean destroy-and-rebuild practice run before recording the demo video.
 
 ## Demo scope
 
